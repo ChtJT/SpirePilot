@@ -1,0 +1,9 @@
+[
+  {
+    "id": "Regent.dual",
+    "label": "星剑双修",
+    "sources": ["BIG_BANG", "GLOW", "GATHER_LIGHT", "BULWARK", "REFINE_BLADE"],
+    "payoffs": ["SWORD_SAGE", "CHILD_OF_THE_STARS", "CONQUEROR", "RADIATE"],
+    "relics": []
+  }
+]

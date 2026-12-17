@@ -1,0 +1,10 @@
+[project]
+name = "spirepilot"
+version = "0.1.0"
+description = "Local CLI, browser co-op and solo AI training for an installed Slay the Spire 2 game"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[tool.uv]
+package = false

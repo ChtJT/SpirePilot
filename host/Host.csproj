@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>SpirePilot</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="sts2" HintPath="$(STS2_DIR)/sts2.dll" Private="false" />
+    <ProjectReference Include="../ports/Ports.csproj" />
+  </ItemGroup>
+</Project>

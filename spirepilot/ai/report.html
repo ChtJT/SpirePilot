@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'">
+<title>SpirePilot · 单人训练报告</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#10151d;--pane:#19222e;--line:#304053;--ink:#f1f0e9;--muted:#acbbcb;--green:#83e4c9;--gold:#ffd286}
+body{margin:0;color:var(--ink);background:var(--bg);font:15px/1.65 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main,header{width:min(1140px,92%);margin:auto}
+header,.line,.title{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+header{padding:25px 0;border-bottom:1px solid var(--line)}
+.brand{font:bold 24px Georgia,serif;display:flex;align-items:center;gap:9px}
+.brand svg{width:25px;fill:var(--gold)}
+small,.muted{color:var(--muted);font-size:13px}
+h1,h2,p,h3{margin:0}
+h1{font-size:clamp(28px,4vw,43px);line-height:1.3;letter-spacing:.03em;margin-bottom:8px}
+h2{font-size:21px;line-height:1.45}
+h3{font-size:16px}
+.title{margin:34px 0 25px}
+.eyebrow{color:var(--gold);font-size:12px;font-weight:650;letter-spacing:.15em}
+section,.metrics>div{border:1px solid var(--line);background:var(--pane);border-radius:16px;padding:24px}
+section{margin-bottom:18px}
+.metrics,.stages{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.metrics>div{padding:18px 22px}
+.metric{font-size:clamp(24px,3vw,32px);font-weight:650;color:var(--ink);line-height:1.5}
+.metrics>div:first-child .metric{color:var(--green)}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:20px 0}
+button,select{cursor:pointer;font:inherit;font-size:14px;color:var(--ink);background:#101923;border:1px solid #3b4a5b;padding:6px 13px;border-radius:9px;max-width:100%}
+button[aria-pressed=true]{background:var(--green);color:#132629;border-color:var(--green);font-weight:650}
+button:hover,select:hover{border-color:var(--green)}
+button:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.scroller{overflow-x:auto}
+table{border-collapse:collapse;font-size:14px;width:100%;white-space:nowrap;text-align:right}
+th,td{padding:11px 12px;border-bottom:1px solid var(--line)}
+tr:last-child td{border:0}
+thead{color:var(--muted);font-size:13px}
+th:first-child,td:first-child{padding-left:0;text-align:left}
+td:last-child,th:last-child{padding-right:0}
+.avg{display:flex;align-items:center;gap:12px;min-width:130px}
+.track{display:block;background:#101923;height:8px;border-radius:6px;overflow:hidden;flex:1}
+.track span{height:100%;display:block;background:#7f94ae;border-radius:6px}
+.highlight{color:var(--green);font-weight:650}
+.highlight .track span{background:var(--green)}
+.avg strong{min-width:45px}
+.contrast{border-left:3px solid var(--gold);background:#131c27;padding:16px 20px;margin-top:19px;border-radius:0 10px 10px 0}
+.contrast strong{color:var(--gold)}
+.contrast small{display:block;margin-top:6px}
+.stages{grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));margin:20px 0 10px}
+.stage{background:#131c27;border-radius:12px;padding:18px}
+.stage b{color:var(--gold);font-weight:550}
+.stage svg{width:100%;height:65px;margin:12px 0;display:block}
+#stories .line{margin-bottom:14px}
+#practice .line{gap:9px}
+#practice .scroller{margin:14px 0}
+#practice td:first-child{position:sticky;left:0;background:var(--pane)}
+#practice .line + .muted{margin-top:6px}
+#practice th:first-child{text-align:left}
+#sample{padding:16px;border:1px solid var(--line);border-radius:10px}
+#sample p{overflow-wrap:anywhere}
+.sampleActions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sampleActions button{border-color:#688e89;color:var(--green)}
+.sampleRow > button{padding:0;font-size:14px;border:0;border-radius:0;background:none;text-align:left;overflow-wrap:anywhere}
+.sampleRow > button:hover,.sampleRow > button[aria-pressed=true]{text-decoration:underline;text-underline-offset:4px;color:var(--green)}
+#sampleDetail{border-top:1px solid var(--line);padding-top:15px;margin-top:10px}
+#sampleDetail .timeline{margin:10px 0}
+#sampleDetail .line{margin-bottom:8px}
+#practiceComment{margin:2px 0 16px}
+.sampleRow{padding:10px 0 8px;display:grid;grid-template-columns:128px 1fr 95px;gap:12px;align-items:baseline}
+.sampleRow+.sampleRow{border-top:1px solid var(--line)}
+.sampleRow:last-child{padding-bottom:0}
+.sampleRow code{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.sampleRow span:last-child{text-align:right}
+.timeline{display:grid;gap:7px;margin:18px 0}
+.moment{display:grid;grid-template-columns:58px minmax(128px,220px) 1fr 160px;gap:14px;align-items:center;font-size:13px}
+.moment code{overflow-wrap:anywhere;white-space:normal;font-size:12px}
+.moment span:last-child{text-align:right}
+.stack{display:flex;overflow:hidden;border-radius:4px;height:19px;gap:1px}
+.legend{display:flex;gap:13px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:9px;height:9px;margin-right:5px;border-radius:2px}
+.note{margin-top:11px}
+footer{padding:4px 3px 52px;color:var(--muted);font-size:13px}
+[hidden]{display:none!important}
+@media(max-width:740px){
+  .metrics{grid-template-columns:1fr 1fr;gap:8px}
+  .metrics>div,section{padding:15px}
+  .moment{grid-template-columns:40px 1fr auto;gap:4px 9px}
+  .stack{grid-area:2/1/3/4;height:12px}
+  .moment code{font-size:11px}
+  nav{margin:15px 0}
+  th,td{padding:10px 7px}
+  button{padding:6px 8px}
+  .sampleRow{grid-template-columns:1fr auto;gap:4px}
+  .sampleRow code{grid-row:2;grid-column:1/-1}
+  #sample{padding:12px}
+}
+@media screen and (max-width:740px){
+  table,tbody{display:block;width:100%}
+  thead{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+  tbody tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px 3px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
+  tbody tr:last-child{border:0}
+  tbody td{min-width:0;white-space:normal;overflow-wrap:anywhere;border:0;text-align:left;padding:0}
+  tbody td:first-child,#practice td:first-child{position:static;grid-column:1/4;font-weight:650}
+  #comparison td:nth-child(2){font-size:12px;color:var(--muted);text-align:right}
+  #comparison td:nth-child(2)::after{content:" 局"}
+  #comparison td:nth-child(3){grid-column:1/-1;display:flex;align-items:center;gap:12px}
+  #comparison td:nth-child(3)::before{content:"平均层数";font-size:12px;color:var(--muted)}
+  .avg{flex:1;min-width:0}
+  .avg strong{text-align:right}
+  #practice tbody tr{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 3px}
+  #practice td:first-child{grid-column:1/-1}
+  #practice td:nth-child(n+6){grid-column:span 2;font-size:13px}
+  #practice td:nth-child(n+6)::before{display:inline;margin-right:7px}
+  td[data-label]::before{content:attr(data-label);display:block;color:var(--muted);font-size:12px;font-weight:400}
+}
+@media print{body{print-color-adjust:exact}section{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg viewBox="0 0 30 29" aria-hidden="true"><path d="M15 0 30 27H21L15 16l-2.6 5h4.1L20 27H0zM15 9 8.5 21h2.2L15 13l4.5 8h2z" fill-rule="evenodd"/></svg>SpirePilot</div>
+  <small id="version"></small>
+</header>
+<main>
+  <div class="title"><div><h1>单人训练报告</h1><p class="muted" id="overview"></p></div><span class="eyebrow">单人远征　/　策略评测</span></div>
+  <div class="metrics" id="metrics" aria-live="polite"></div>
+  <section id="comparison">
+    <div class="line"><h2>同种子对照</h2><small id="scope"></small></div>
+    <nav aria-label="筛选角色" id="tabs"></nav>
+    <div class="scroller"><table>
+      <thead><tr><th>策略</th><th>局数</th><th>平均层数</th><th>中位层</th><th>到达第二幕</th><th>到达第三幕</th><th>通关</th></tr></thead>
+      <tbody id="result"></tbody>
+    </table></div>
+    <div class="contrast" id="message"></div>
+    <p class="muted note">到达第二幕含继续进入第三幕的对局。每种策略独立开局，较高的平均楼层不一定带来更高的通关率。</p>
+  </section>
+  <section id="recheck" hidden>
+    <div class="line"><h2>混合策略单独复测</h2><small id="extraScope"></small></div>
+    <p id="extraStats" class="note"></p>
+    <p id="winExamples" class="muted note"></p>
+    <p class="muted note">使用另一组种子从头开局。这批样本只检验混合策略，未计入上面的同种子对照。</p>
+  </section>
+  <section id="stories" hidden>
+    <div class="line"><h2>抓牌后的流派变化</h2><select id="story" aria-label="选择实际开局样本"></select></div>
+    <p id="storyTitle" class="muted"></p><div class="timeline" id="timeline"></div>
+    <div class="legend" id="legend"></div>
+    <p class="muted note">每行展示一次奖励结算后的权重，右侧标出当前权重最高的专家。牌组也可能在事件或商店中改变。这里选取了便于观察流派的真实开局，未计入上面的评测。</p>
+  </section>
+  <section id="practice" hidden>
+    <div class="line"><h2 id="practiceTitle">流派专项对照</h2><select id="style" aria-label="选择要统计的流派"></select></div>
+    <p id="practiceScope" class="muted"></p>
+    <div class="scroller"><table>
+      <thead><tr><th>模型</th><th>遇到相关牌</th><th>选过相关牌</th><th>同时持有启动和配合牌</th><th>专家权重曾过半</th><th>平均层数</th><th>通关</th></tr></thead>
+      <tbody id="practiceRows"></tbody>
+    </table></div>
+    <div class="muted" id="practiceComment"></div>
+    <div id="sample">
+      <div class="line"><h3>同一开局的抓牌顺序</h3><div class="sampleActions"><button id="won" hidden>查看通关样本</button><select id="seed" aria-label="对照开局种子"></select></div></div>
+      <div id="picks"></div>
+      <div id="sampleDetail">
+        <div class="line"><h3 id="sampleTitle"></h3><small>点选上方模型名可切换</small></div>
+        <div class="timeline" id="sampleTimeline"></div><div class="legend" id="sampleLegend"></div>
+      </div>
+    </div>
+    <p class="muted note">前四项按对局数统计，同局多次只计一次。一张牌可以关联多个流派。持牌和权重以每次奖励后的实际状态为准，可能包括商店或事件获得的牌。激活某个专家不代表这局能通关。</p>
+  </section>
+  <section id="training" hidden>
+    <div class="line"><h2>训练记录</h2><small id="trainTotal"></small></div>
+    <div class="stages" id="stages"></div>
+    <p class="muted">折线按训练顺序展示最近五批的平均到达层数，纵轴均为 0 到 50 层。各阶段采样的动作不同，训练胜场和独立对照分开统计。</p>
+  </section>
+  <footer>结果保存在本地。混合策略用学到的流派偏好为战斗搜索提供先验。搜索仅根据公开信息近似模拟，完整对局由本机安装的游戏引擎结算。</footer>
+</main>
+<script id="source" type="application/json"><!--REPORT_DATA--></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const d=JSON.parse($("source").textContent);
+const safe=s=>String(s??"").replace(/[<>&"']/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;","'":"&#39;"}[c]));
+const hero={all:"全部职业",Ironclad:"铁甲战士",Silent:"静默猎手",Defect:"故障机器人",Regent:"储君",Necrobinder:"亡灵契约师",Fool:"愚者"};
+const labels={heuristic:"规则策略",ppo:"PPO",mcts:"MCTS",reference:d.referenceName,hybrid:"PPO + MCTS"};
+const stage={full:"动作与流派",campaign:"长期决策",preferences:"具体选项偏好",train:"训练任务"};
+const number=n=>n.toLocaleString("zh-CN");
+const pct=(n,total)=>(100*n/total).toFixed(1)+"%";
+const sign=n=>(n>0?"+":"")+n.toFixed(2);
+const sum=(list,key)=>list.reduce((n,item)=>n+item[key],0);
+const colors=["#899db4","#7cddc7","#ffcf82","#b5a7ef","#ec9b86","#76a9dd"];
+$("version").textContent=[d.game,d.build && "Build "+d.build,d.experts+" 个流派专家"].filter(Boolean).join("   ·   ");
+$("overview").textContent=`${d.heroes.length} 个职业　/　每职业 ${d.seeds} 个种子　/　共 ${number(d.runs)} 局独立对照`;
+const tabs=["all",...d.heroes];
+$("tabs").innerHTML=tabs.map(h=>`<button data-hero="${h}">${hero[h]}</button>`).join("");
+$("tabs").onclick=e=>{if(e.target.dataset.hero) draw(e.target.dataset.hero)};
+function metric(label,value,note){return `<div><small>${safe(label)}</small><div class="metric">${safe(value)}</div><small>${safe(note)}</small></div>`;}
+function draw(h) {
+  for (const b of $("tabs").children) b.setAttribute("aria-pressed",b.dataset.hero===h);
+  const table=d.summary[h], keys=Object.keys(table), main=table.hybrid||table[keys[0]];
+  const chosen=table.hybrid?"hybrid":keys[0];
+  const sides=keys.filter(k=>table[k].compared);
+  const opposite=sides.includes("heuristic")?"heuristic":sides[0];
+  const diff=table[opposite]?.compared;
+  $("scope").textContent=hero[h]+" · 每种策略 "+main.n+" 局";
+  $("metrics").innerHTML=metric("平均到达层数",main.floor.toFixed(2),labels[chosen]||chosen)+
+    metric("到达第二幕",pct(main.act2,main.n),main.act2+" / "+main.n+" 局")+
+    metric("到达第三幕",pct(main.act3,main.n),main.act3+" / "+main.n+" 局")+
+    metric("通关率",pct(main.wins,main.n),main.wins+" / "+main.n+" 局");
+  $("result").innerHTML=keys.map(k=>{
+    const r=table[k];
+    return `<tr class="${k===chosen?"highlight":""}"><td>${safe(labels[k]||k)}</td><td>${r.n}</td>
+    <td><div class="avg"><div class="track"><span style="width:${Math.min(100,r.floor*2)}%"></span></div><strong>${r.floor.toFixed(2)}</strong></div></td>
+    <td data-label="中位层">${r.median}</td><td data-label="到第二幕">${r.act2}</td><td data-label="到第三幕">${r.act3}</td><td data-label="通关">${r.wins}</td></tr>`;
+  }).join("");
+  $("message").hidden=!diff;
+  if(diff) {
+    const range=diff.interval ? `按种子重采样 2,000 次，平均差值的 95% 区间为 ${sign(diff.interval[0])} 至 ${sign(diff.interval[1])} 层。`:"";
+    const ref=table.reference?.compared;
+    const previous=ref&&opposite!=="reference" ? "相对"+safe(labels.reference)+"，平均层数变化 "+sign(ref.change)+" 层"+(ref.interval?"，95% 区间为 "+sign(ref.interval[0])+" 至 "+sign(ref.interval[1])+" 层":"")+"。" : "";
+    $("message").innerHTML=`与${safe(labels[opposite]||opposite)}相比，混合策略平均层数变化 <strong>${sign(diff.change)}</strong>。${diff.above} 局更高，${diff.ties} 局持平，${diff.below} 局更低。
+      <small>${range}${previous}</small>`;
+  }
+  const examples=d.stories.filter(x=>h==="all" || x.hero===h);
+  if(d.recheck) {
+    const extra=d.recheck[h].hybrid;
+    $("recheck").hidden=false;
+    $("extraScope").textContent=hero[h]+" · "+number(extra.n)+" 局";
+    $("extraStats").textContent=`平均到达 ${extra.floor.toFixed(2)} 层，中位数 ${extra.median} 层。${number(extra.act2)} 局到达第二幕，${extra.act3} 局到达第三幕，通关 ${extra.wins} 局（${(100*extra.wins/extra.n).toFixed(2)}%）。`;
+    $("winExamples").hidden=!extra.examples.length;
+    $("winExamples").textContent="通关样本　"+extra.examples.map(e=>hero[e.hero]+" · "+e.seed).join("　/　");
+  }
+  $("practice").hidden=!d.openings || (h!=="all" && h!==d.openings.hero);
+  $("stories").hidden=!examples.length;
+  if(examples.length) {
+    $("story").innerHTML=examples.map((s,i)=>`<option value="${i}">${safe(hero[s.hero])} · ${safe(s.seed)}</option>`).join("");
+    $("story").onchange=()=>story(examples[Number($("story").value)]);
+    story(examples[0]);
+  }
+}
+function story(s) {
+  $("storyTitle").textContent=hero[s.hero]+" · "+s.seed+"　按实际取得顺序显示卡牌编号";
+  timeline(s,"timeline","legend");
+}
+function timeline(s,chart,legend) {
+  const rows=[{card:"初始牌组",after:s.start},...s.rewards];
+  $(chart).innerHTML=rows.map(r=>{
+    const i=r.after.indexOf(Math.max(...r.after));
+    const bars=r.after.map((value,j)=>`<div title="${safe(s.experts[j])} ${Number(value)}%" style="flex:${Number(value)};background:${colors[j%colors.length]}"></div>`).join("");
+    return `<div class="moment"><small>${r.floor?Number(r.floor)+" 层":"开局"}</small><code>${safe(r.card)}</code><div class="stack">${bars}</div><span>${safe(s.experts[i])}　${Number(r.after[i]).toFixed(1)}%</span></div>`;
+  }).join("");
+  $(legend).innerHTML=s.experts.map((label,j)=>`<span><i style="background:${colors[j%colors.length]}"></i>${safe(label)}</span>`).join("");
+}
+if(d.openings) {
+  const experiment=d.openings, variants=experiment.summary;
+  const styles=new Map(variants.flatMap(v=>v.styles.map(e=>[e.id,e.label])));
+  $("practiceTitle").textContent=hero[experiment.hero]+" · 流派专项对照";
+  $("practiceScope").textContent=`每个模型 ${variants[0].runs} 局 · 观察前 ${experiment.rewards} 次奖励 · 记录终局`;
+  $("style").innerHTML=[...styles].map(([id,name])=>`<option value="${safe(id)}">${safe(name)}</option>`).join("");
+  const seeds=[...new Set(experiment.stories.map(s=>s.seed))];
+  $("seed").innerHTML=seeds.map(s=>`<option>${safe(s)}</option>`).join("");
+  const winners=experiment.stories.filter(s=>s.result==="win");
+  let active=null,nextWin=0;
+  $("won").hidden=winners.length===0;
+  $("won").onclick=()=>{
+    const w=winners[nextWin++ % winners.length];
+    active=w.strategy;
+    const target=variants.find(v=>v.strategy===active).practice;
+    if (styles.has(target)) $("style").value=target;
+    $("seed").value=w.seed;
+    updatePractice();
+  };
+  function updatePractice() {
+    const chosen=$("style").value;
+    const focused=variants.find(v=>v.practice===chosen);
+    const delta=focused?.compared;
+    $("practiceComment").hidden=!delta;
+    if(delta){
+      const ci=delta.interval?`，95% 区间为 ${sign(delta.interval[0])} 至 ${sign(delta.interval[1])} 层`:"";
+      $("practiceComment").textContent=`${focused.name}相对${variants[0].name}，平均到达层数变化 ${sign(delta.change)} 层${ci}。`;
+    }
+    $("practiceRows").innerHTML=variants.map(v=>{
+      const x=v.styles.find(e=>e.id===chosen);
+      const stats=x?[x.offered,x.chosen,x.paired,x.majority]:["—","—","—","—"];
+      const names=["遇到","选过","同时持有","权重过半"];
+      return `<tr class="${v.practice===chosen?"highlight":""}"><td>${safe(v.name)}</td>${stats.map((n,i)=>`<td data-label="${names[i]}">${safe(n)}</td>`).join("")}<td data-label="平均层数">${Number(v.floor).toFixed(2)}</td><td data-label="通关">${Number(v.wins)}</td></tr>`;
+    }).join("");
+    const runs=experiment.stories.filter(s=>s.seed===$("seed").value);
+    $("picks").innerHTML=runs.map((s,i)=>{
+      const v=variants.find(r=>r.strategy===s.strategy);
+      const cards=s.rewards.map(x=>safe(x.card)).join(" → ")||"未遇到卡牌奖励";
+      return `<div class="sampleRow"><button data-id="${i}">${safe(v.name)}</button><code>${cards}</code><span>${Number(s.floor)} 层${s.result==="win"?" · 通关":""}</span></div>`;
+    }).join("");
+    function choose(sample){
+      active=sample.strategy;
+      $("sampleTitle").textContent=variants.find(v=>v.strategy===active).name+" · "+sample.seed;
+      timeline(sample,"sampleTimeline","sampleLegend");
+      for(const button of $("picks").querySelectorAll("button")) button.setAttribute("aria-pressed",runs[button.dataset.id]===sample);
+    }
+    $("picks").onclick=e=>{if(e.target.matches("button"))choose(runs[e.target.dataset.id])};
+    choose(runs.find(s=>s.strategy===(active||focused?.strategy))||runs[0]);
+  }
+  $("style").onchange=()=>{active=null;updatePractice()};
+  $("seed").onchange=updatePractice;
+  updatePractice();
+}
+if(d.history.length) {
+  $("training").hidden=false;
+  $("trainTotal").textContent=`${number(sum(d.history,"episodes"))} 局 · ${number(sum(d.history,"interactions"))} 次游戏操作`;
+  $("stages").innerHTML=d.history.map((x,i)=>{
+    const curve=x.curve.map((v,j,values)=>{
+      const window=values.slice(Math.max(0,j-4),j+1);
+      const y=50-window.reduce((n,m)=>n+m,0)/window.length;
+      return [300*j/Math.max(1,values.length-1),y].join(",");
+    }).join(" ");
+    return `<article class="stage"><div class="line"><h3>${i+1}　${safe(stage[x.name]||x.name)}</h3><b>${number(x.episodes)} 局</b></div>
+      <svg viewBox="0 0 300 50" preserveAspectRatio="none" aria-label="每批平均层数变化"><path d="M0 1H300M0 25H300M0 49H300" stroke="#304053" stroke-width=".6"/>
+      <polyline points="${curve}" fill="none" stroke="#83e4c9" stroke-width="1.7" vector-effect="non-scaling-stroke"/></svg>
+      <div>${number(x.interactions)} 次操作 · ${number(x.samples)} 个训练步骤</div><small>${x.curve.length} 批 · ${x.wins} 次通关 · ${x.truncated} 次截断</small></article>`;
+  }).join("");
+}
+draw("all");
+</script>
+</body>
+</html>

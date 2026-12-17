@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>GodotSharp</AssemblyName>
+    <GenerateAssemblyVersionAttribute>false</GenerateAssemblyVersionAttribute>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(IntermediateOutputPath)Shapes.g.cs" />
+    <ProjectReference Include="../metadata/Metadata.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+  <Target Name="MakeShapes" BeforeTargets="CoreCompile">
+    <Exec Command="&quot;$(DotnetExe)&quot; &quot;$(MSBuildProjectDirectory)/../metadata/bin/$(Configuration)/$(TargetFramework)/Metadata.dll&quot; &quot;$(IntermediateOutputPath)Shapes.g.cs&quot;" />
+  </Target>
+</Project>
